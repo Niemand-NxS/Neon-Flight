@@ -306,14 +306,30 @@ export default function GameCanvas({
     };
   }, []);
 
-  // Reset Game States when game starts
+  const lastReviveTriggerRef = useRef(reviveTrigger);
+
+  // Reset Game States when game starts or when revive is explicitly triggered
   useEffect(() => {
     if (gameState === 'playing') {
       const width = canvasRef.current?.width ? canvasRef.current.width / (window.devicePixelRatio || 1) : window.innerWidth;
       const height = canvasRef.current?.height ? canvasRef.current.height / (window.devicePixelRatio || 1) : window.innerHeight;
 
-      if (resetOnStart) {
-        // Reset stats
+      // Check if this effect ran because of a genuine revive action
+      if (reviveTrigger > lastReviveTriggerRef.current) {
+        lastReviveTriggerRef.current = reviveTrigger;
+        // Reviving: Do NOT reset score, level, or altitude!
+        // Just clear obstacles around player and stabilize player
+        stateRef.current.playerVx = 0;
+        stateRef.current.playerVy = 0;
+        stateRef.current.playerAngle = 0;
+        stateRef.current.playerAngularVx = 0;
+        stateRef.current.lastTickTime = performance.now();
+        obstaclesRef.current = [];
+        particlesRef.current = [];
+        addFloatingText(width / 2, height * 0.4, 'WIEDERBELEBT!', '#22c55e', 26, 1500, -0.5);
+      } else if (resetOnStart) {
+        // Fresh game start: Reset stats and environment
+        lastReviveTriggerRef.current = reviveTrigger;
         stateRef.current.score = 0;
         stateRef.current.scoreTime = 0;
         stateRef.current.timeSurvived = 0;
@@ -345,17 +361,6 @@ export default function GameCanvas({
         setCurrentLevel(1);
         callbacksRef.current.onLevelUpdate(1);
         callbacksRef.current.onScoreUpdate(0);
-      } else {
-        // Reviving: Do NOT reset score, level, or altitude!
-        // Just clear obstacles around player and stabilize player
-        stateRef.current.playerVx = 0;
-        stateRef.current.playerVy = 0;
-        stateRef.current.playerAngle = 0;
-        stateRef.current.playerAngularVx = 0;
-        stateRef.current.lastTickTime = performance.now();
-        obstaclesRef.current = [];
-        particlesRef.current = [];
-        addFloatingText(width / 2, height * 0.4, 'WIEDERBELEBT!', '#22c55e', 26, 1500, -0.5);
       }
     }
   }, [gameState, resetOnStart, reviveTrigger]);
@@ -1294,8 +1299,8 @@ export default function GameCanvas({
           radius,
           type: chosenType,
           color,
-          angle: Math.random() * Math.PI * 2,
-          rotationSpeed: (Math.random() - 0.5) * 0.08,
+          angle: chosenType === 'balloon' ? 0 : angle,
+          rotationSpeed: (chosenType === 'balloon' || chosenType === 'airplane') ? 0 : (Math.random() - 0.5) * 0.08,
           behavior,
           initialX: x,
           waveAmplitude: Math.random() * 40 + 25,
@@ -1333,7 +1338,11 @@ export default function GameCanvas({
       // Base vertical movement + scrolling opposite of player Vy, scaled to match the ground/world vertical scroll exactly! (0.12 * 1.5 = 0.18 ratio)
       obs.y += (obs.vy - state.playerVy * 0.18) * dtFactor;
 
-      if (obs.type !== 'airplane') {
+      if (obs.type === 'airplane') {
+        obs.angle = obs.vx >= 0 ? 0 : Math.PI;
+      } else if (obs.type === 'balloon') {
+        obs.angle = 0; // Hot air balloon stays perfectly upright with balloon pointing up
+      } else {
         obs.angle += obs.rotationSpeed * dtFactor;
       }
 

@@ -4,8 +4,7 @@
 
 # Neon Velocity
 
-A static Vite/React game that can be hosted on GitHub Pages. It does not need
-an API key or a server.
+A Vite/React game ready for GitHub Pages. It needs no server or API key.
 
 ## Run Locally
 
@@ -19,10 +18,9 @@ an API key or a server.
 
 ## Deploy to GitHub Pages
 
-1. Create a GitHub repository and upload this project's contents.
-2. In the repository, open **Settings → Pages** and set **Source** to
-   **GitHub Actions**.
-3. Push to the `main` branch. The included workflow builds and deploys the site.
+1. Upload the project files to a GitHub repository.
+2. Open **Settings → Pages** and choose **GitHub Actions** as the source.
+3. Push to `main`; the included workflow builds and deploys the game.
 
-The Vite configuration uses relative URLs, so it works for both a
-`username.github.io` repository and a normal project repository.
+Do not add a second static Pages workflow such as `static.yml`: it would publish
+the unbuilt source files instead of the game.

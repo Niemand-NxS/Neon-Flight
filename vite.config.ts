@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    // Relative asset URLs work on user and project GitHub Pages sites.
+    // Works on GitHub project pages, which are served below /<repo-name>/.
     base: './',
     plugins: [react(), tailwindcss()],
     resolve: {

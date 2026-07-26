@@ -11,29 +11,30 @@ interface MissionsListProps {
 
 export default function MissionsList({ missions, title = 'TÄGLICHE MISSIONEN', compact = false }: MissionsListProps) {
   return (
-    <div className={`flex flex-col space-y-3 w-full bg-black/40 border border-white/10 rounded-xl ${compact ? 'p-3' : 'p-4 md:p-5'}`}>
-      <div className="flex items-center justify-between border-b border-white/5 pb-2">
-        <div className="flex items-center space-x-2">
-          <span className="w-2 h-2 rounded-full bg-[#00ffcc] animate-pulse" />
-          <h4 className="font-orbitron font-bold text-xs tracking-widest text-[#00ffcc] uppercase">
+    <div className="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 sm:p-3 space-y-2 select-none">
+      {/* Minimal Header */}
+      <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+        <div className="flex items-center space-x-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#00ffcc] animate-pulse" />
+          <h4 className="font-orbitron font-bold text-[10px] sm:text-xs tracking-widest text-[#00ffcc] uppercase">
             {title}
           </h4>
         </div>
         <span className="text-[9px] font-mono text-white/40 uppercase tracking-wider">
-          Reset Täglich
+          Täglich
         </span>
       </div>
 
-      <div className="flex flex-col space-y-3">
+      {/* Minimal Mission Rows */}
+      <div className="flex flex-col space-y-1.5">
         {missions.map((mission) => {
-          // Select correct icon based on mission type
           let Icon = Compass;
           let iconColor = 'text-cyan-400';
           let progressUnit = 'm';
 
           if (mission.type === 'near_misses') {
             Icon = Zap;
-            iconColor = 'text-amber-400 animate-pulse';
+            iconColor = 'text-amber-400';
             progressUnit = '';
           } else if (mission.type === 'survival') {
             Icon = Clock;
@@ -46,51 +47,47 @@ export default function MissionsList({ missions, title = 'TÄGLICHE MISSIONEN', 
           return (
             <div
               key={mission.id}
-              className={`relative flex flex-col p-2.5 rounded-lg border transition-all ${
+              className={`flex items-center justify-between px-2 py-1.5 rounded-lg border transition-all space-x-2 ${
                 mission.completed
-                  ? 'bg-emerald-500/10 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.05)]'
+                  ? 'bg-emerald-500/10 border-emerald-500/30'
                   : 'bg-white/5 border-white/5 hover:border-white/10'
               }`}
             >
-              {/* Mission Details */}
-              <div className="flex items-start justify-between space-x-2 mb-2">
-                <div className="flex items-center space-x-2">
-                  <div className={`p-1 rounded bg-black/30 ${iconColor}`}>
-                    <Icon className="w-3.5 h-3.5" />
-                  </div>
-                  <span className={`font-medium tracking-wide text-left ${compact ? 'text-[11px]' : 'text-xs'} ${mission.completed ? 'text-emerald-400' : 'text-white/80'}`}>
-                    {mission.description}
-                  </span>
-                </div>
-
-                {/* Reward Badge */}
-                <div className="flex items-center space-x-1 font-orbitron font-bold text-[10px] text-amber-400 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.5 rounded shrink-0">
-                  <Zap className="w-2.5 h-2.5 fill-current" />
-                  <span>+{mission.reward}</span>
-                </div>
+              {/* Icon & Description */}
+              <div className="flex items-center space-x-2 min-w-0 flex-1">
+                <Icon className={`w-3 h-3 shrink-0 ${iconColor}`} />
+                <span className={`font-medium tracking-wide truncate text-[10px] sm:text-[11px] ${mission.completed ? 'text-emerald-400 font-bold' : 'text-white/80'}`}>
+                  {mission.description}
+                </span>
               </div>
 
               {/* Progress Bar & Numerical stats */}
-              <div className="flex items-center space-x-3">
-                <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div className="flex items-center space-x-2 shrink-0">
+                <div className="w-12 sm:w-16 h-1 bg-white/10 rounded-full overflow-hidden hidden sm:block">
                   <motion.div
                     className={`h-full rounded-full ${mission.completed ? 'bg-emerald-400' : 'bg-[#00ffcc]'}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${progressPercent}%` }}
-                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    transition={{ duration: 0.4 }}
                   />
                 </div>
-                <div className="flex items-center space-x-1.5 min-w-[50px] justify-end">
-                  {mission.completed ? (
-                    <div className="flex items-center text-emerald-400 text-[10px] font-orbitron font-bold tracking-widest space-x-0.5">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                      <span>OFF</span>
-                    </div>
-                  ) : (
-                    <span className="font-mono text-[10px] text-white/50 tracking-tight shrink-0">
-                      {Math.floor(mission.current)}{progressUnit} / {mission.target}{progressUnit}
-                    </span>
-                  )}
+
+                {/* Progress Text or Completed Badge */}
+                {mission.completed ? (
+                  <span className="flex items-center text-emerald-400 text-[9px] font-orbitron font-bold tracking-wider">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-400 mr-0.5" />
+                    <span>DONE</span>
+                  </span>
+                ) : (
+                  <span className="font-mono text-[9px] text-white/50 tracking-tight">
+                    {Math.floor(mission.current)}/{mission.target}{progressUnit}
+                  </span>
+                )}
+
+                {/* Reward Badge */}
+                <div className="flex items-center space-x-0.5 font-orbitron font-bold text-[9px] text-amber-400 bg-amber-400/10 px-1 py-0.5 rounded shrink-0">
+                  <Zap className="w-2.5 h-2.5 fill-current" />
+                  <span>+{mission.reward}</span>
                 </div>
               </div>
             </div>

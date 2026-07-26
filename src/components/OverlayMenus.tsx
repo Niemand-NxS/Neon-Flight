@@ -145,8 +145,8 @@ export function GameOverMenu({
                 NEUER REKORD!
               </div>
             )}
-            <span className="text-[10px] font-orbitron text-white/40 tracking-widest uppercase mb-1">Punkte</span>
-            <span id="final_score" className="font-orbitron font-black text-4xl text-white tracking-widest">
+            <span className="text-xs font-orbitron text-white/50 tracking-widest uppercase mb-1">Punkte</span>
+            <span id="final_score" className="font-orbitron font-black text-5xl sm:text-6xl text-white tracking-widest drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
               {stats.score.toLocaleString()}
             </span>
           </div>
@@ -332,7 +332,7 @@ export function HighscoreCelebrationMenu({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="font-orbitron font-black text-5xl md:text-6xl text-white tracking-widest drop-shadow-[0_0_25px_rgba(255,255,255,0.25)]"
+            className="font-orbitron font-black text-6xl sm:text-7xl md:text-8xl text-white tracking-widest drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]"
           >
             {score.toLocaleString()}
           </motion.h1>

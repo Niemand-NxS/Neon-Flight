@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import GameCanvas from './components/GameCanvas';
 import MainMenu from './components/MainMenu';
+import IntroSequence from './components/IntroSequence';
+import ControlHintOverlay from './components/ControlHintOverlay';
 import { PauseMenu, GameOverMenu, HighscoreCelebrationMenu } from './components/OverlayMenus';
 import { GameStats, HighscoreRecord } from './types';
 import { gameAudio } from './lib/audio';
@@ -10,6 +12,7 @@ import { getOrCreateDailyMissions, processRunMissions, DailyMission } from './li
 import { COLOR_COMBINATIONS } from './lib/customization';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [gameState, setGameState] = useState<'menu' | 'playing' | 'paused' | 'gameover'>('menu');
   const [isPaused, setIsPaused] = useState(false);
   const [score, setScore] = useState(0);
@@ -324,6 +327,9 @@ export default function App() {
         resetOnStart={resetOnStart}
       />
 
+      {/* Dynamic Control Hint Overlay when user doesn't steer for a short time */}
+      <ControlHintOverlay gameState={gameState} isCountdown={countdown !== null} />
+
       {/* Start Countdown Overlay */}
       {countdown !== null && (
         <div id="countdown_screen_overlay" className="absolute inset-0 flex items-center justify-center bg-black/25 z-30 pointer-events-none">
@@ -345,13 +351,13 @@ export default function App() {
           {/* Centered Minimalist Score Panel */}
           <div className="relative flex flex-col items-center">
             {/* Score Numbers */}
-            <div id="hud_score" className="text-3xl md:text-4xl font-black font-orbitron text-white tracking-[0.15em] leading-none text-center drop-shadow-[0_0_15px_rgba(255,255,255,0.25)]">
+            <div id="hud_score" className="text-5xl sm:text-6xl md:text-7xl font-black font-orbitron text-white tracking-[0.15em] leading-none text-center drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]">
               {score.toLocaleString()}
             </div>
             
             {/* Record Score */}
-            <div id="hud_highscore" className="text-[9px] tracking-widest text-[#00ffcc]/60 font-orbitron mt-1.5 uppercase flex items-center justify-center space-x-1">
-              <Trophy className="w-2.5 h-2.5 text-[#ffcc00] fill-current mr-0.5" />
+            <div id="hud_highscore" className="text-xs sm:text-sm tracking-widest text-[#00ffcc]/80 font-orbitron mt-2 uppercase flex items-center justify-center space-x-1 font-bold">
+              <Trophy className="w-3.5 h-3.5 text-[#ffcc00] fill-current mr-0.5" />
               <span>RECORD: {highscore.toLocaleString()}</span>
             </div>
 
@@ -399,9 +405,16 @@ export default function App() {
         </div>
       )}
 
+      {/* Intro Sequence Overlay */}
+      <AnimatePresence>
+        {showIntro && (
+          <IntroSequence onComplete={() => setShowIntro(false)} />
+        )}
+      </AnimatePresence>
+
       {/* 3. Screen overlays */}
       <AnimatePresence>
-        {gameState === 'menu' && (
+        {gameState === 'menu' && !showIntro && (
           <MainMenu
             selectedDesignId={selectedDesignId}
             onSelectDesignId={handleSelectDesignId}
