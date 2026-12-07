@@ -288,6 +288,7 @@ export default function App() {
     setFinalStats(stats);
     setGameState('gameover');
     updateHighscoreLive();
+    (window as any).NXS?.submit('neonflight-endlos', false, stats.score, '');
   }, []);
 
   // Trigger near miss audio beep on score adjustments if near misses trigger points
